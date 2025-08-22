@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>30 Patadas, 1 Nuevo Hábito - Coach Digital</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .animate-bounce {
+            animation: bounce 1s infinite;
+        }
+        @keyframes bounce {
+            0%, 20%, 53%, 80%, 100% {
+                transform: translate3d(0,0,0);
+            }
+            40%, 43% {
+                transform: translate3d(0,-30px,0);
+            }
+            70% {
+                transform: translate3d(0,-15px,0);
+            }
+            90% {
+                transform: translate3d(0,-4px,0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Iconos SVG
+        const ChevronRight = () => (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+            </svg>
+        );
+
+        const ChevronLeft = () => (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
+        );
+
+        const Target = () => (
+            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+            </svg>
+        );
+
+        const BookOpen = () => (
+            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+        );
+
+        const TrendingUp = () => (
+            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+        );
+
+        const Heart = () => (
+            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+        );
+
+        const Award = () => (
+            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+            </svg>
+        );
+
+        const CoachDigital = () => {
+            const [currentWeek, setCurrentWeek] = useState(0);
+            const [userData, setUserData] = useState({
+                startDate: '',
+                badHabit: '',
+                whyChange: '',
+                newIdentity: '',
+                triggers: [],
+                siEntonces: [],
+                dailyLogs: {},
+                achievements: [],
+                supportNetwork: '',
+                futureVision: '',
+                contract: false
+            });
+
+            const [showCelebration, setShowCelebration] = useState(false);
+
+            useEffect(() => {
+                const saved = localStorage.getItem('30patadas-progress');
+                if (saved) {
+                    try {
+                        setUserData(JSON.parse(saved));
+                    } catch (e) {
+                        console.log('Error loading saved data');
+                    }
+                }
+            }, []);
+
+            const saveProgress = (newData) => {
+                const updated = { ...userData, ...newData };
+                setUserData(updated);
+                localStorage.setItem('30patadas-progress', JSON.stringify(updated));
+            };
+
+            const celebrate = () => {
+                setShowCelebration(true);
+                setTimeout(() => setShowCelebration(false), 2000);
+            };
+
+            // Semana 0: Inicio
+            const WeekStart = () => (
+                <div className="space-y-6">
+                    <div className="text-center mb-8">
+                        <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full mb-4">
+                            <Target />
+                        </div>
+                        <h2 className="text-3xl font-bold text-gray-800 mb-2">¡Bienvenido a tu transformación!</h2>
+                        <p className="text-gray-600">Define tu compromiso personal</p>
+                    </div>
+
+                    <div className="bg-white rounded-xl p-6 shadow-lg border">
+                        <h3 className="text-xl font-semibold mb-4 text-gray-800">Mi Compromiso Personal</h3>
+                        
+                        <div className="space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    Fecha de inicio:
+                                </label>
+                                <input
+                                    type="date"
+                                    value={userData.startDate}
+                                    onChange={(e) => saveProgress({ startDate: e.target.value })}
+                                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    Mi hábito negativo a cambiar:
+                                </label>
+                                <input
+                                    type="text"
+                                    placeholder="Ej: Fumar después de comer, revisar el celular constantemente..."
+                                    value={userData.badHabit}
+                                    onChange={(e) => saveProgress({ badHabit: e.target.value })}
+                                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    ¿Por qué quiero cambiarlo?
+                                </label>
+                                <textarea
+                                    placeholder="Escribe tu motivación más profunda..."
+                                    value={userData.whyChange}
+                                    onChange={(e) => saveProgress({ whyChange: e.target.value })}
+                                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    rows="3"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    Mi nueva identidad será:
+                                </label>
+                                <div className="flex items-center">
+                                    <span className="text-gray-600 mr-2">"Soy alguien que</span>
+                                    <input
+                                        type="text"
+                                        placeholder="no fuma, lee todos los días, se cuida..."
+                                        value={userData.newIdentity}
+                                        onChange={(e) => saveProgress({ newIdentity: e.target.value })}
+                                        className="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    />
+                                    <span className="text-gray-600 ml-2">"</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {userData.badHabit && userData.newIdentity && (
+                            <button
+                                onClick={() => {
+                                    celebrate();
+                                    setTimeout(() => setCurrentWeek(1), 1000);
+                                }}
+                                className="w-full mt-6 bg-gradient-to-r from-blue-500 to-purple-600 text-white py-3 px-6 rounded-lg font-semibold hover:from-blue-600 hover:to-purple-700 transition-all transform hover:scale-105"
+                            >
+                                ¡Comenzar mi transformación! 🚀
+                            </button>
+                        )}
+                    </div>
+                </div>
+            );
+
+            // Semana 1: Identificar disparadores
+            const Week1 = () => {
+                const [newTrigger, setNewTrigger] = useState({ situation: '', emotion: '', time: '', place: '' });
+                
+                const addTrigger = () => {
+                    if (newTrigger.situation) {
+                        const triggers = [...(userData.triggers || []), { ...newTrigger, id: Date.now() }];
+                        saveProgress({ triggers });
+                        setNewTrigger({ situation: '', emotion: '', time: '', place: '' });
+                        celebrate();
+                    }
+                };
+
+                return (
+                    <div className="space-y-6">
+                        <div className="text-center mb-6">
+                            <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-yellow-500 to-orange-600 rounded-full mb-4">
+                                <BookOpen />
+                            </div>
+                            <h2 className="text-2xl font-bold text-gray-800">Semana 1: Detective de Hábitos</h2>
+                            <p className="text-gray-600">Descubre qué dispara tu hábito</p>
+                        </div>
+
+                        <div className="bg-white rounded-xl p-6 shadow-lg border">
+                            <h3 className="text-xl font-semibold mb-4 text-gray-800">Registro Rápido de Disparadores</h3>
+                            <p className="text-gray-600 mb-6">Cada vez que ocurra tu hábito, anota:</p>
+
+                            <div className="grid md:grid-cols-2 gap-4 mb-4">
+                                <input
+                                    type="text"
+                                    placeholder="¿Qué pasó justo antes?"
+                                    value={newTrigger.situation}
+                                    onChange={(e) => setNewTrigger({ ...newTrigger, situation: e.target.value })}
+                                    className="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500"
+                                />
+                                <input
+                                    type="text"
+                                    placeholder="¿Cómo te sentías?"
+                                    value={newTrigger.emotion}
+                                    onChange={(e) => setNewTrigger({ ...newTrigger, emotion: e.target.value })}
+                                    className="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500"
+                                />
+                                <input
+                                    type="text"
+                                    placeholder="¿Qué hora era?"
+                                    value={newTrigger.time}
+                                    onChange={(e) => setNewTrigger({ ...newTrigger, time: e.target.value })}
+                                    className="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500"
+                                />
+                                <input
+                                    type="text"
+                                    placeholder="¿Dónde estabas?"
+                                    value={newTrigger.place}
+                                    onChange={(e) => setNewTrigger({ ...newTrigger, place: e.target.value })}
+                                    className="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500"
+                                />
+                            </div>
+
+                            <button
+                                onClick={addTrigger}
+                                className="w-full bg-yellow-500 text-white py-2 px-4 rounded-lg hover:bg-yellow-600 transition-colors"
+                            >
+                                ➕ Registrar Disparador
+                            </button>
+
+                            {userData.triggers && userData.triggers.length > 0 && (
+                                <div className="mt-6">
+                                    <h4 className="font-semibold mb-3">Mis Disparadores Identificados:</h4>
+                                    <div className="space-y-3">
+                                        {userData.triggers.map((trigger, index) => (
+                                            <div key={trigger.id} className="bg-yellow-50 p-3 rounded-lg border border-yellow-200">
+                                                <div className="text-sm">
+                                                    <span className="font-medium">#{index + 1}:</span> {trigger.situation} 
+                                                    {trigger.emotion && <span className="text-yellow-700"> | Emoción: {trigger.emotion}</span>}
+                                                    {trigger.time && <span className="text-yellow-700"> | Hora: {trigger.time}</span>}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {userData.triggers && userData.triggers.length >= 3 && (
+                                <div className="mt-6 p-4 bg-green-50 rounded-lg border border-green-200">
+                                    <p className="text-green-800 font-medium">¡Excelente! Ya identificaste varios disparadores. 🎯</p>
+                                    <p className="text-green-700 text-sm mt-1">Ahora puedes pasar a crear tu plan de sustitución.</p>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                );
+            };
+
+            // Semana 2: Plan Si-Entonces
+            const Week2 = () => {
+                const [woop, setWoop] = useState({
+                    wish: userData.whyChange || '',
+                    outcome: '',
+                    obstacle: '',
+                    plan: ''
+                });
+
+                const [newPlan, setNewPlan] = useState({ trigger: '', oldHabit: '', newHabit: '', script: '' });
+
+                const addPlan = () => {
+                    if (newPlan.trigger && newPlan.newHabit) {
+                        const plans = [...(userData.siEntonces || []), { ...newPlan, id: Date.now() }];
+                        saveProgress({ siEntonces: plans });
+                        setNewPlan({ trigger: '', oldHabit: '', newHabit: '', script: '' });
+                        celebrate();
+                    }
+                };
+
+                return (
+                    <div className="space-y-6">
+                        <div className="text-center mb-6">
+                            <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-green-500 to-blue-600 rounded-full mb-4">
+                                <TrendingUp />
+                            </div>
+                            <h2 className="text-2xl font-bold text-gray-800">Semana 2: Arquitecto del Cambio</h2>
+                            <p className="text-gray-600">Diseña tu plan de sustitución</p>
+                        </div>
+
+                        <div className="bg-white rounded-xl p-6 shadow-lg border">
+                            <h3 className="text-xl font-semibold mb-4 text-gray-800">Tu Contraste Mental (WOOP)</h3>
+                            <div className="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">🎯 Deseo:</label>
+                                    <textarea
+                                        placeholder="¿Qué quieres cambiar exactamente?"
+                                        value={woop.wish}
+                                        onChange={(e) => setWoop({ ...woop, wish: e.target.value })}
+                                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                                        rows="2"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">✨ Resultado:</label>
+                                    <textarea
+                                        placeholder="¿Qué ganarías si lo logras?"
+                                        value={woop.outcome}
+                                        onChange={(e) => setWoop({ ...woop, outcome: e.target.value })}
+                                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                                        rows="2"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">🚧 Obstáculo:</label>
+                                    <textarea
+                                        placeholder="¿Qué suele interponerse?"
+                                        value={woop.obstacle}
+                                        onChange={(e) => setWoop({ ...woop, obstacle: e.target.value })}
+                                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                                        rows="2"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">📋 Plan:</label>
+                                    <textarea
+                                        placeholder="Si aparece el obstáculo, entonces..."
+                                        value={woop.plan}
+                                        onChange={(e) => setWoop({ ...woop, plan: e.target.value })}
+                                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                                        rows="2"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="bg-white rounded-xl p-6 shadow-lg border">
+                            <h3 className="text-xl font-semibold mb-4 text-gray-800">Crear Mi Guión "Si-Entonces"</h3>
+                            
+                            <div className="space-y-4">
+                                <div className="grid md:grid-cols-2 gap-4">
+                                    <input
+                                        type="text"
+                                        placeholder="Disparador (ej: después de comer)"
+                                        value={newPlan.trigger}
+                                        onChange={(e) => setNewPlan({ ...newPlan, trigger: e.target.value })}
+                                        className="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                                    />
+                                    <input
+                                        type="text"
+                                        placeholder="Hábito actual (ej: fumar)"
+                                        value={newPlan.oldHabit}
+                                        onChange={(e) => setNewPlan({ ...newPlan, oldHabit: e.target.value })}
+                                        className="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                                    />
+                                </div>
+                                
+                                <input
+                                    type="text"
+                                    placeholder="Nuevo hábito (ej: tomar agua y caminar 5 min)"
+                                    value={newPlan.newHabit}
+                                    onChange={(e) => setNewPlan({ ...newPlan, newHabit: e.target.value })}
+                                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                                />
+
+                                <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                                    <p className="text-blue-800 font-medium mb-2">Tu guión quedará así:</p>
+                                    <p className="text-blue-700">
+                                        "Si {newPlan.trigger || '[disparador]'}, entonces {newPlan.newHabit || '[nuevo hábito]'}."
+                                    </p>
+                                </div>
+
+                                <button
+                                    onClick={addPlan}
+                                    className="w-full bg-blue-500 text-white py-3 px-4 rounded-lg hover:bg-blue-600 transition-colors font-semibold"
+                                >
+                                    💾 Guardar Mi Plan Si-Entonces
+                                </button>
+                            </div>
+
+                            {userData.siEntonces && userData.siEntonces.length > 0 && (
+                                <div className="mt-6">
+                                    <h4 className="font-semibold mb-3">Mis Planes Creados:</h4>
+                                    <div className="space-y-3">
+                                        {userData.siEntonces.map((plan, index) => (
+                                            <div key={plan.id} className="bg-green-50 p-4 rounded-lg border border-green-200">
+                                                <p className="font-medium text-green-800">
+                                                    Si {plan.trigger}, entonces {plan.newHabit}
+                                                </p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                );
+            };
+
+            // Semana 3: Seguimiento
+            const Week3 = () => {
+                const [todayLog, setTodayLog] = useState({ achievement: '', challenge: '', learning: '' });
+                const today = new Date().toISOString().split('T')[0];
+
+                const saveDailyLog = () => {
+                    if (todayLog.achievement || todayLog.challenge) {
+                        const logs = { ...userData.dailyLogs, [today]: todayLog };
+                        saveProgress({ dailyLogs: logs });
+                        setTodayLog({ achievement: '', challenge: '', learning: '' });
+                        celebrate();
+                    }
+                };
+
+                return (
+                    <div className="space-y-6">
+                        <div className="text-center mb-6">
+                            <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-600 rounded-full mb-4">
+                                <Heart />
+                            </div>
+                            <h2 className="text-2xl font-bold text-gray-800">Semana 3: Fortaleciendo el Cambio</h2>
+                            <p className="text-gray-600">Celebra logros y aprende de desafíos</p>
+                        </div>
+
+                        <div className="bg-white rounded-xl p-6 shadow-lg border">
+                            <h3 className="text-xl font-semibold mb-4 text-gray-800">Mi Reflexión de Hoy</h3>
+                            <p className="text-gray-600 mb-4">Fecha: {new Date().toLocaleDateString()}</p>
+
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        🎉 Mi mayor logro de hoy:
+                                    </label>
+                                    <textarea
+                                        placeholder="Describe algo positivo que lograste hoy..."
+                                        value={todayLog.achievement}
+                                        onChange={(e) => setTodayLog({ ...todayLog, achievement: e.target.value })}
+                                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                                        rows="2"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        💪 Mi mayor reto de hoy:
+                                    </label>
+                                    <textarea
+                                        placeholder="¿Qué fue difícil? No te juzgues, solo observa..."
+                                        value={todayLog.challenge}
+                                        onChange={(e) => setTodayLog({ ...todayLog, challenge: e.target.value })}
+                                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                                        rows="2"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        📚 ¿Qué aprendí hoy?
+                                    </label>
+                                    <textarea
+                                        placeholder="Cada experiencia enseña algo..."
+                                        value={todayLog.learning}
+                                        onChange={(e) => setTodayLog({ ...todayLog, learning: e.target.value })}
+                                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                                        rows="2"
+                                    />
+                                </div>
+
+                                <button
+                                    onClick={saveDailyLog}
+                                    className="w-full bg-purple-500 text-white py-3 px-4 rounded-lg hover:bg-purple-600 transition-colors font-semibold"
+                                >
+                                    💾 Guardar Reflexión del Día
+                                </button>
+                            </div>
+
+                            {userData.dailyLogs && Object.keys(userData.dailyLogs).length > 0 && (
+                                <div className="mt-6">
+                                    <h4 className="font-semibold mb-3">Mi Historial de Reflexiones:</h4>
+                                    <div className="space-y-3 max-h-60 overflow-y-auto">
+                                        {Object.entries(userData.dailyLogs).reverse().map(([date, log]) => (
+                                            <div key={date} className="bg-purple-50 p-3 rounded-lg border border-purple-200">
+                                                <div className="text-sm text-purple-600 font-medium">{new Date(date).toLocaleDateString()}</div>
+                                                <div className="text-sm mt-1">
+                                                    {log.achievement && <div><strong>Logro:</strong> {log.achievement}</div>}
+                                                    {log.learning && <div><strong>Aprendizaje:</strong> {log.learning}</div>}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="bg-white rounded-xl p-6 shadow-lg border">
+                            <h3 className="text-xl font-semibold mb-4 text-gray-800">Mi Red de Apoyo</h3>
+                            <textarea
+                                placeholder="¿Quiénes te han apoyado esta semana? ¿Quiénes te han restado energía? ¿Cómo puedes fortalecer tu red positiva?"
+                                value={userData.supportNetwork}
+                                onChange={(e) => saveProgress({ supportNetwork: e.target.value })}
+                                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500"
+                                rows="4"
+                            />
+                        </div>
+                    </div>
+                );
+            };
+
+            // Semana 4: Visión futura
+            const Week4 = () => (
+                <div className="space-y-6">
+                    <div className="text-center mb-6">
+                        <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-full mb-4">
+                            <Award />
+                        </div>
+                        <h2 className="text-2xl font-bold text-gray-800">Semana 4: Visionario del Futuro</h2>
+                        <p className="text-gray-600">Proyecta tu nueva identidad</p>
+                    </div>
+
+                    <div className="bg-white rounded-xl p-6 shadow-lg border">
+                        <h3 className="text-xl font-semibold mb-4 text-gray-800">Carta a Mi Yo Futuro</h3>
+                        <p className="text-gray-600 mb-4">Imagina que han pasado 1 año. Escríbele una carta a tu yo futuro:</p>
+                        
+                        <textarea
+                            placeholder="Querido yo del futuro,&#10;&#10;Hoy es [fecha] y estoy completando mi cuarta semana cambiando el hábito de [hábito]...&#10;&#10;En 1 año, me imagino que mi vida será diferente porque...&#10;&#10;Me sentiré...&#10;&#10;Habré logrado...&#10;&#10;Mi compromiso contigo es..."
+                            value={userData.futureVision}
+                            onChange={(e) => saveProgress({ futureVision: e.target.value })}
+                            className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 text-sm"
+                            rows="12"
+                        />
+                    </div>
+
+                    <div className="bg-white rounded-xl p-6 shadow-lg border">
+                        <h3 className="text-xl font-semibold mb-4 text-gray-800">Mi Contrato de Identidad</h3>
+                        <div className="bg-indigo-50 p-6 rounded-lg border border-indigo-200">
+                            <p className="text-indigo-800 leading-relaxed">
+                                Yo, <strong>mi nombre</strong>, me comprometo a mantener el hábito de{' '}
+                                <strong>{userData.newIdentity || 'mi nuevo hábito'}</strong> porque este cambio me define como alguien que{' '}
+                                <strong>{userData.newIdentity || 'soy una nueva persona'}</strong>.
+                            </p>
+                            <p className="text-indigo-700 mt-4">
+                                Sé que los tropiezos no me hacen fracasar, sino aprender, y elijo seguir adelante.
+                            </p>
+                            <p className="text-indigo-800 font-semibold mt-4">
+                                Este no es un intento más: es mi decisión de ser la persona que quiero ser.
+                            </p>
+                        </div>
+
+                        <div className="mt-6 flex items-center">
+                            <input
+                                type="checkbox"
+                                id="contract"
+                                checked={userData.contract}
+                                onChange={(e) => {
+                                    saveProgress({ contract: e.target.checked });
+                                    if (e.target.checked) celebrate();
+                                }}
+                                className="w-5 h-5 text-indigo-600 border-2 border-indigo-600 rounded focus:ring-indigo-500"
+                            />
+                            <label htmlFor="contract" className="ml-3 text-gray-700 font-medium">
+                                ✍️ Acepto y firmo mi contrato de identidad
+                            </label>
+                        </div>
+
+                        {userData.contract && (
+                            <div className="mt-4 p-4 bg-green-50 rounded-lg border border-green-200">
+                                <p className="text-green-800 font-medium">¡Felicitaciones! 🎉</p>
+                                <p className="text-green-700 text-sm">Has firmado tu compromiso. Ya no eres la misma persona que empezó este viaje.</p>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+
+            const weeks = [
+                { name: "Inicio", component: WeekStart, icon: Target, color: "from-blue-500 to-purple-600" },
+                { name: "Semana 1", component: Week1, icon: BookOpen, color: "from-yellow-500 to-orange-600" },
+                { name: "Semana 2", component: Week2, icon: TrendingUp, color: "from-green-500 to-blue-600" },
+                { name: "Semana 3", component: Week3, icon: Heart, color: "from-purple-500 to-pink-600" },
+                { name: "Semana 4", component: Week4, icon: Award, color: "from-indigo-500 to-blue-600" }
+            ];
+
+            const CurrentWeekComponent = weeks[currentWeek]?.component || WeekStart;
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+                    {/* Celebración */}
+                    {showCelebration && (
+                        <div className="fixed inset-0 flex items-center justify-center z-50 pointer-events-none">
+                            <div className="text-6xl animate-bounce">🎉</div>
+                        </div>
+                    )}
+
+                    {/* Header */}
+                    <div className="bg-white shadow-lg">
+                        <div className="max-w-4xl mx-auto px-4 py-6">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <h1 className="text-2xl font-bold text-gray-800">30 Patadas, 1 Nuevo Hábito</h1>
+                                    <p className="text-gray-600">Tu coach digital personal</p>
+                                </div>
+                                <div className="text-right">
+                                    <div className="text-sm text-gray-500">Progreso</div>
+                                    <div className="text-2xl font-bold text-indigo-600">{currentWeek}/4</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Progress Bar */}
+                    <div className="max-w-4xl mx-auto px-4 py-4">
+                        <div className="bg-white rounded-full p-1 shadow-inner">
+                            <div 
+                                className="bg-gradient-to-r from-blue-500 to-purple-600 h-3 rounded-full transition-all duration-500 ease-out"
+                                style={{ width: `${(currentWeek / 4) * 100}%` }}
+                            ></div>
+                        </div>
+                    </div>
+
+                    {/* Navigation Tabs */}
+                    <div className="max-w-4xl mx-auto px-4 mb-8">
+                        <div className="flex space-x-1 bg-white rounded-xl p-1 shadow-lg">
+                            {weeks.map((week, index) => {
+                                const IconComponent = week.icon;
+                                return (
+                                    <button
+                                        key={index}
+                                        onClick={() => setCurrentWeek(index)}
+                                        className={`flex-1 flex items-center justify-center py-3 px-4 rounded-lg transition-all ${
+                                            currentWeek === index
+                                                ? 'bg-gradient-to-r ' + week.color + ' text-white shadow-md'
+                                                : 'text-gray-600 hover:bg-gray-50'
+                                        }`}
+                                    >
+                                        <IconComponent />
+                                        <span className="font-medium text-sm ml-2">{week.name}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    {/* Main Content */}
+                    <div className="max-w-4xl mx-auto px-4 pb-8">
+                        <CurrentWeekComponent />
+                    </div>
+
+                    {/* Navigation Buttons */}
+                    <div className="max-w-4xl mx-auto px-4 pb-8">
+                        <div className="flex justify-between items-center">
+                            <button
+                                onClick={() => setCurrentWeek(Math.max(0, currentWeek - 1))}
+                                disabled={currentWeek === 0}
+                                className={`flex items-center px-6 py-3 rounded-lg font-semibold transition-all ${
+                                    currentWeek === 0
+                                        ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                                        : 'bg-white text-gray-700 hover:bg-gray-50 shadow-md hover:shadow-lg'
+                                }`}
+                            >
+                                <ChevronLeft />
+                                <span className="ml-2">Anterior</span>
+                            </button>
+
+                            <div className="flex items-center space-x-4">
+                                {/* Progress Indicators */}
+                                {weeks.map((_, index) => (
+                                    <div
+                                        key={index}
+                                        className={`w-3 h-3 rounded-full transition-all ${
+                                            index === currentWeek
+                                                ? 'bg-indigo-600 ring-4 ring-indigo-200'
+                                                : index < currentWeek
+                                                ? 'bg-green-500'
+                                                : 'bg-gray-300'
+                                        }`}
+                                    />
+                                ))}
+                            </div>
+
+                            <button
+                                onClick={() => setCurrentWeek(Math.min(weeks.length - 1, currentWeek + 1))}
+                                disabled={currentWeek === weeks.length - 1}
+                                className={`flex items-center px-6 py-3 rounded-lg font-semibold transition-all ${
+                                    currentWeek === weeks.length - 1
+                                        ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                                        : 'bg-gradient-to-r from-indigo-500 to-blue-600 text-white hover:from-indigo-600 hover:to-blue-700 shadow-md hover:shadow-lg'
+                                }`}
+                            >
+                                <span className="mr-2">Siguiente</span>
+                                <ChevronRight />
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Floating Stats */}
+                    {userData.triggers && userData.triggers.length > 0 && (
+                        <div className="fixed bottom-4 right-4 bg-white rounded-xl p-4 shadow-lg border">
+                            <div className="text-xs text-gray-500 mb-2">Tu progreso</div>
+                            <div className="space-y-1">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-sm text-gray-600">Disparadores identificados:</span>
+                                    <span className="font-bold text-indigo-600">{userData.triggers.length}</span>
+                                </div>
+                                {userData.siEntonces && (
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-sm text-gray-600">Planes Si-Entonces:</span>
+                                        <span className="font-bold text-green-600">{userData.siEntonces.length}</span>
+                                    </div>
+                                )}
+                                {userData.dailyLogs && (
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-sm text-gray-600">Días de reflexión:</span>
+                                        <span className="font-bold text-purple-600">{Object.keys(userData.dailyLogs).length}</span>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Motivational Footer */}
+                    <div className="bg-white border-t">
+                        <div className="max-w-4xl mx-auto px-4 py-6">
+                            <div className="text-center">
+                                <div className="text-2xl mb-2">✨</div>
+                                <p className="text-gray-600 text-sm">
+                                    {currentWeek === 0 && "El cambio comienza con una decisión consciente."}
+                                    {currentWeek === 1 && "Conoce a tu enemigo para vencerlo."}
+                                    {currentWeek === 2 && "Un plan sólido es tu mejor aliado."}
+                                    {currentWeek === 3 && "Cada día imperfecto te acerca a tu meta."}
+                                    {currentWeek === 4 && "Ya no eres quien eras al comenzar este viaje."}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<CoachDigital />, document.getElementById('root'));
+    </script>
+</body>
+</html>
